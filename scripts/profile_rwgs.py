@@ -56,7 +56,8 @@ def eliminated_carbon_feed(
 
 coupled_loop = Implementation(CarbonLoop, [carbon_feed, carbon_remaining, carbon_recycle, carbon_conversion])
 eliminated_loop = Implementation(
-    CarbonLoop, [eliminated_carbon_feed, carbon_remaining, carbon_recycle, carbon_conversion]
+    CarbonLoop,
+    [eliminated_carbon_feed, carbon_remaining, carbon_recycle, carbon_conversion],
 )
 
 
@@ -98,8 +99,8 @@ def check_result(actual: float | list[float], expected: float | list[float]) -> 
     actual_values = actual if isinstance(actual, list) else [actual]
     expected_values = expected if isinstance(expected, list) else [expected]
     assert len(actual_values) == len(expected_values), (actual, expected)
-    matches = (isclose(a, b, rel_tol=1e-8, abs_tol=1e-8) for a, b in zip(actual_values, expected_values, strict=True))
-    assert all(matches), (actual, expected)
+    for a, b in zip(actual_values, expected_values, strict=True):
+        assert isclose(a, b, rel_tol=1e-8, abs_tol=1e-8), (actual, expected)
 
 
 def worker(case: str) -> None:
@@ -140,7 +141,8 @@ def main() -> int:
         parser.error("--timeout must be positive")
 
     statuses = {}
-    for case in (args.case,) if args.case else CASES:
+    cases = (args.case,) if args.case else CASES
+    for case in cases:
         print(f"\n=== {case} ===", flush=True)
         try:
             result = subprocess.run(
