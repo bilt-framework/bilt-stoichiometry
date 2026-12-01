@@ -60,7 +60,7 @@ solve wrappers.
 
 ## Development
 
-Requires Python 3.15, uv and Rust. Bilt is pinned to main commit `21df500` for the RWGS performance experiment (package metadata remains 0.5.0rc1).
+Requires Python 3.15, uv and Rust. Bilt is pinned to experimental settlement optimisation commit `050e792` (Bilt PR #577) for the RWGS performance experiment (package metadata remains 0.5.0rc1).
 
 ```sh
 uv sync
