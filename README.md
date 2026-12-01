@@ -67,10 +67,16 @@ Requires Python 3.15, uv and Rust. Bilt is pinned to its 0.5.0rc1 revision.
 
 ```sh
 uv sync
+uv run prek install
+uv run bilt check .
 uv run pytest
 uv run python examples/electrolysis.py
 uv run python examples/reverse_water_gas_shift.py
 ```
+
+CI and the local pre-commit hooks run Ruff and `bilt check .` using the
+project environment. Run `uv run prek run --all-files` to check before committing.
+Pytest and the executable examples additionally exercise numerical behaviour.
 
 ## Scope
 

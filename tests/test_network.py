@@ -101,7 +101,7 @@ def connect_outlet(outlet: SpeciesFlows, network: ReactionNetwork) -> bool:
 
 
 @equation
-def allocate_extent(converted_co2: MolarFlow, shares: Coefficients, extent_rates: ExtentRates) -> bool:
+def allocate_extent(converted_co2: MolarFlow, shares: ReactionShares, extent_rates: ExtentRates) -> bool:
     return extent_rates == shares * converted_co2
 
 

@@ -11,7 +11,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [dependency-groups]
-dev = ["pytest>=9.2", "ruff>=0.17.3"]
+dev = ["prek>=0.5.7", "pytest>=9.2", "ruff>=0.17.3"]
 
 [tool.uv.sources]
 bilt = { git = "https://github.com/bilt-framework/bilt.git", rev = "0eae3e053688531df62df73cb73816d5cd414ab9" }
