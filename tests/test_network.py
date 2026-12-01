@@ -1,7 +1,7 @@
 from typing import Annotated
 
 import pytest
-from bilt import Domain, Implementation, Interface, QuantityTensor, equation, field, system, tensor
+from bilt import Domain, Implementation, Interface, QuantityTensor, dim, equation, field, system, tensor
 from bilt.units import UNITLESS, mole, second
 from bilt.units.dimensions import DIMENSIONLESS
 
@@ -126,3 +126,24 @@ def test_process_composes_with_network() -> None:
         )
         outlet = dict(zip(species, result.outlet.convert_to(mole / second).values, strict=True))
     assert outlet == pytest.approx(EXPECTED_OUTLET)
+
+
+def test_network_broadcasts_operating_points() -> None:
+    species, _, coefficients = network_inputs(REACTION_SET, inert_species=(N2,))
+    scenario = dim("scenario")
+    with reaction_network:
+        result = ReactionNetwork(
+            coefficients=coefficients,
+            extent_rates=tensor([[8.0, 2.0], [4.0, 1.0]], over=(scenario, REACTIONS), unit=mole / second),
+            inlet=tensor([FEED.get(item, 0.0) for item in species], over=SPECIES, unit=mole / second),
+        )
+        outlet = result.outlet.convert_to(mole / second)
+    # Axes follow Bilt's evaluation order, not the order of supplied extent_rates.
+    assert set(outlet.domain.dims) == {SPECIES, scenario}
+    values = outlet.values
+    if outlet.domain.dims[0] == SPECIES:
+        values = values.T
+    assert values[0].tolist() == pytest.approx([EXPECTED_OUTLET[item] for item in species])
+    assert values[1].tolist() == pytest.approx(
+        [FEED.get(item, 0.0) + EXPECTED_CHANGES[item] / 2 for item in species]
+    )

@@ -1,15 +1,18 @@
 import pytest
-from bilt import Implementation, Interface, equation, field, system
-from bilt.units import kilogram, mole, second
+from bilt import Implementation, Interface, equation, field, system, tensor
+from bilt.units import gram, kilogram, mole, second
 
 from bilt_stoichiometry import (
+    REACTIONS,
+    SPECIES,
     Reaction,
     ReactionFlow,
+    ReactionNetwork,
     Species,
-    extent_from_change,
-    molar_changes,
+    network_inputs,
     reaction_flow,
     reaction_inputs,
+    reaction_network,
 )
 from bilt_stoichiometry.models import Coefficients, MolarFlow, SpeciesFlows
 
@@ -21,65 +24,59 @@ ELECTROLYSIS = Reaction({WATER: -2, HYDROGEN: 2, OXYGEN: 1})
 
 @pytest.mark.parametrize("extent", [0.0, 1.0, 5.0])
 def test_electrolysis_forward(extent: float) -> None:
-    result = molar_changes(ELECTROLYSIS, extent * mole / second)
-    actual = {species: float(value.convert_to(mole / second).value) for species, value in result.items()}
+    species, _, coefficients = network_inputs({"electrolysis": ELECTROLYSIS})
+    with reaction_network:
+        result = ReactionNetwork(
+            coefficients=coefficients, extent_rates=tensor([extent], over=REACTIONS, unit=mole / second)
+        )
+        actual = dict(zip(species, result.changes.convert_to(mole / second).values, strict=True))
     assert actual == pytest.approx({WATER: -2 * extent, HYDROGEN: 2 * extent, OXYGEN: extent})
 
 
-@pytest.mark.parametrize("species,change", [(WATER, -10.0), (HYDROGEN, 10.0), (OXYGEN, 5.0)])
-def test_electrolysis_inverse(species: Species, change: float) -> None:
-    extent = extent_from_change(ELECTROLYSIS, species, change * mole / second)
-    assert float(extent.convert_to(mole / second).value) == pytest.approx(5.0)
-
-
-def test_mass_flow_with_independent_molar_masses() -> None:
-    # Rounded atomic masses H=1 and O=16 g/mol, for an idealised example.
-    masses = {WATER: 0.018, HYDROGEN: 0.002, OXYGEN: 0.032}
-    extent = extent_from_change(ELECTROLYSIS, HYDROGEN, 500 * mole / second)
-    changes = molar_changes(ELECTROLYSIS, extent)
-    flows = {
-        species: float((change * (masses[species] * kilogram / mole)).convert_to(kilogram / second).value)
-        for species, change in changes.items()
-    }
-    assert flows == pytest.approx({WATER: -9.0, HYDROGEN: 1.0, OXYGEN: 8.0})
-    assert sum(flows.values()) == pytest.approx(0.0)
-
-
-def test_wrong_direction_rejected() -> None:
-    with pytest.raises(ValueError, match="reaction direction"):
-        extent_from_change(ELECTROLYSIS, HYDROGEN, -1 * mole / second)
-
-
-@pytest.mark.parametrize("rate", [-1.0, float("inf"), float("nan")])
-def test_invalid_extent_rejected(rate: float) -> None:
-    with pytest.raises(ValueError, match="finite scalar"):
-        molar_changes(ELECTROLYSIS, rate * mole / second)
-
-
-@pytest.mark.parametrize("reference", [WATER, HYDROGEN, OXYGEN])
-def test_native_reaction_system(reference: Species) -> None:
-    species, coefficients = reaction_inputs(ELECTROLYSIS, reference=reference)
-    assert species[0] == reference
-    assert tuple(coefficients.values) == tuple(ELECTROLYSIS.coefficient(item) for item in species)
+@pytest.mark.parametrize("reference,change", [(WATER, -10.0), (HYDROGEN, 10.0), (OXYGEN, 5.0)])
+def test_scalar_inverse_preserves_species_order(reference: Species, change: float) -> None:
+    species, coefficients, weights = reaction_inputs(ELECTROLYSIS, reference=reference)
+    assert species == (HYDROGEN, WATER, OXYGEN)
+    assert weights.values.tolist() == [float(item == reference) for item in species]
     with reaction_flow:
         result = ReactionFlow(
-            coefficients=coefficients, reference_change=5 * ELECTROLYSIS.coefficient(reference) * mole / second
+            coefficients=coefficients, reference_weights=weights, reference_change=change * mole / second
         )
         assert float(result.extent_rate.convert_to(mole / second).value) == pytest.approx(5.0)
-        changes = result.changes.convert_to(mole / second).values
-    assert dict(zip(species, changes, strict=True)) == pytest.approx({WATER: -10.0, HYDROGEN: 10.0, OXYGEN: 5.0})
+        actual = dict(zip(species, result.changes.convert_to(mole / second).values, strict=True))
+    assert actual == pytest.approx({WATER: -10.0, HYDROGEN: 10.0, OXYGEN: 5.0})
 
 
-def test_native_forward_reference_change() -> None:
-    _, coefficients = reaction_inputs(ELECTROLYSIS, reference=OXYGEN)
-    with reaction_flow:
-        result = ReactionFlow(coefficients=coefficients, extent_rate=5 * mole / second)
-        assert float(result.reference_change.convert_to(mole / second).value) == pytest.approx(5.0)
+def test_mass_flow_forward_and_inverse() -> None:
+    species, _, coefficients = network_inputs({"electrolysis": ELECTROLYSIS})
+    masses = {WATER: 18.0, HYDROGEN: 2.0, OXYGEN: 32.0}
+    feed = {WATER: 9.0}
+    expected = {WATER: 0.0, HYDROGEN: 1.0, OXYGEN: 8.0}
+    inputs = {
+        "coefficients": coefficients,
+        "extent_rates": tensor([250.0], over=REACTIONS, unit=mole / second),
+        "molar_masses": tensor([masses[item] for item in species], over=SPECIES, unit=gram / mole),
+    }
+    with reaction_network:
+        forward = ReactionNetwork(
+            **inputs,
+            inlet_mass_flow=tensor([feed.get(item, 0.0) for item in species], over=SPECIES, unit=kilogram / second),
+        )
+        outlet = dict(zip(species, forward.outlet_mass_flow.convert_to(kilogram / second).values, strict=True))
+        inverse = ReactionNetwork(
+            **inputs,
+            outlet_mass_flow=tensor([expected[item] for item in species], over=SPECIES, unit=kilogram / second),
+        )
+        inlet = dict(zip(species, inverse.inlet_mass_flow.convert_to(kilogram / second).values, strict=True))
+    assert outlet == pytest.approx(expected)
+    assert inlet == pytest.approx({item: feed.get(item, 0.0) for item in species})
+    assert sum(outlet.values()) == pytest.approx(sum(inlet.values()))
 
 
 @system
 class Plant(metaclass=Interface):
     coefficients: Coefficients = field()
+    reference_weights: Coefficients = field()
     hydrogen_output: MolarFlow = field()
     material_changes: SpeciesFlows = field()
 
@@ -87,6 +84,11 @@ class Plant(metaclass=Interface):
 @equation
 def connect_coefficients(coefficients: Coefficients, cell: ReactionFlow) -> bool:
     return coefficients == cell.coefficients
+
+
+@equation
+def connect_reference(reference_weights: Coefficients, cell: ReactionFlow) -> bool:
+    return reference_weights == cell.reference_weights
 
 
 @equation
@@ -100,13 +102,13 @@ def connect_changes(material_changes: SpeciesFlows, cell: ReactionFlow) -> bool:
 
 
 def test_reaction_composes_as_subsystem() -> None:
-    species, coefficients = reaction_inputs(ELECTROLYSIS, reference=HYDROGEN)
+    species, coefficients, weights = reaction_inputs(ELECTROLYSIS, reference=HYDROGEN)
     plant = Implementation(
         Plant,
-        [connect_coefficients, connect_hydrogen, connect_changes],
+        [connect_coefficients, connect_reference, connect_hydrogen, connect_changes],
         internal_implementations={"cell": reaction_flow},
     )
     with plant:
-        result = Plant(coefficients=coefficients, hydrogen_output=10 * mole / second)
-        changes = result.material_changes.convert_to(mole / second).values
-    assert dict(zip(species, changes, strict=True)) == pytest.approx({WATER: -10.0, HYDROGEN: 10.0, OXYGEN: 5.0})
+        result = Plant(coefficients=coefficients, reference_weights=weights, hydrogen_output=10 * mole / second)
+        actual = dict(zip(species, result.material_changes.convert_to(mole / second).values, strict=True))
+    assert actual == pytest.approx({WATER: -10.0, HYDROGEN: 10.0, OXYGEN: 5.0})
