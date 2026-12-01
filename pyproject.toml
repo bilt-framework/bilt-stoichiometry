@@ -14,7 +14,7 @@ build-backend = "hatchling.build"
 dev = ["prek>=0.5.7", "pytest>=9.2", "ruff>=0.17.3"]
 
 [tool.uv.sources]
-bilt = { git = "https://github.com/bilt-framework/bilt.git", rev = "0eae3e053688531df62df73cb73816d5cd414ab9" }
+bilt = { git = "https://github.com/bilt-framework/bilt.git", rev = "21df500015718677fa504e0c1ac1a3eba1d7690d" }
 
 [tool.ruff]
 line-length = 120

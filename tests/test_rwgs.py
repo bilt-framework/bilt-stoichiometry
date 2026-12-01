@@ -1,5 +1,5 @@
 import pytest
-from bilt import dim, tensor
+from bilt import axis, tensor
 from bilt.units import UNITLESS, kilogram, mole, second
 
 from bilt_stoichiometry import SPECIES
@@ -68,7 +68,7 @@ def test_inverse_from_co_production() -> None:
 
 
 def test_operating_point_broadcasting() -> None:
-    scenario = dim("scenario")
+    scenario = axis("scenario")
     with rwgs_process:
         model = rwgs(**DEFAULTS, fresh_co2=tensor([20.0, 40.0], over=scenario, unit=FLOW_UNIT))
         co2 = model.fresh_co2.convert_to(FLOW_UNIT)
@@ -76,6 +76,6 @@ def test_operating_point_broadcasting() -> None:
         assert co2.values.tolist() == pytest.approx([20.0, 40.0])
         assert extent.values.tolist() == pytest.approx([32 / 3, 64 / 3])
         product = model.product.convert_to(FLOW_UNIT)
-    assert set(product.domain.dims) == {SPECIES, scenario}
-    values = product.values if product.domain.dims[0] == scenario else product.values.T
+    assert set(product.domain.axes) == {SPECIES, scenario}
+    values = product.values if product.domain.axes[0] == scenario else product.values.T
     assert values[1].tolist() == pytest.approx((2 * values[0]).tolist())
