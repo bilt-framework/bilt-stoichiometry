@@ -41,20 +41,49 @@ not arbitrary unbalanced vectors. The raw system represents signed algebraic
 flows (including negative extent); the scalar convenience functions enforce
 a non-negative extent in the declared direction.
 
+## Multiple reactions
+
+`ReactionNetwork` uses one stoichiometric matrix over the named species and
+reaction axes. Bilt evaluates the relationships
+
+```python
+changes == (coefficients * extent_rates).sum(REACTIONS)
+outlet == inlet + changes
+```
+
+Build the matrix with `network_inputs({"rwgs": rwgs, "methanation": methanation})`.
+It returns the species order, reaction order and coefficient tensor. Supply
+matching inlet and extent-rate tensors; optional inert species get zero rows.
+The network is composable as a subsystem. Conversion and selectivity belong
+in the surrounding process model, not in the stoichiometric matrix.
+
+The [RWGS example](examples/reverse_water_gas_shift.py) combines reverse
+water-gas shift and methanation at specified extents. Bilt computes all net
+species changes and the outlet, or the inlet given the outlet and extents.
+
 ## Development
 
 Requires Python 3.15, uv and Rust. Bilt is pinned to its 0.5.0rc1 revision.
 
 ```sh
 uv sync
+uv run prek install
+uv run bilt check .
 uv run pytest
 uv run python examples/electrolysis.py
+uv run python examples/reverse_water_gas_shift.py
 ```
+
+CI and the local pre-commit hooks run Ruff and `bilt check .` using the
+project environment. Run `uv run prek run --all-files` to check before committing.
+Pytest and the executable examples additionally exercise numerical behaviour.
 
 ## Scope
 
-This is one reaction, not a coupled reaction network. Inlet availability,
-conversion, limiting reactants, kinetics, equilibrium and molar masses
-remain caller responsibilities. No chemistry database, formula parser or
-dynamic equation generation is required. Next: extend to inlet/outlet
-balances and evaluate multiple reactions in a textbook RWGS example.
+This is a steady-state algebraic material-balance model, not a reactor
+simulator. Reaction extents must be supplied or determined by additional
+process equations. General inverse extent solving, nonnegative outlet
+constraints, limiting reactants, kinetics, equilibrium and molar masses
+remain outside the current scope. Named axes align by position; callers must
+preserve the supplied species and reaction order. No chemistry database,
+formula parser or dynamic equation generation is required.

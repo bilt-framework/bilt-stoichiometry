@@ -18,5 +18,7 @@ jobs:
       - run: uv sync --python 3.15
       - run: uv run ruff check .
       - run: uv run ruff format --check .
+      - run: uv run bilt check .
       - run: uv run pytest
       - run: uv run python examples/electrolysis.py
+      - run: uv run python examples/reverse_water_gas_shift.py
