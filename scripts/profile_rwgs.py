@@ -116,7 +116,9 @@ def worker(case: str) -> None:
         print(f"Cold (profiled): {cold:.6f} s; result={result}", flush=True)
         stats = pstats.Stats(profile, stream=sys.stdout).strip_dirs().sort_stats("cumulative")
         stats.print_stats(15)
-        stats.print_stats("candidate_assignments|analyse_expanded|find_matching|settle_assignments|realize_linear_block")
+        stats.print_stats(
+            "candidate_assignments|analyse_expanded|find_matching|settle_assignments|realize_linear_block"
+        )
         times = []
         for _ in range(3):
             started = perf_counter()
