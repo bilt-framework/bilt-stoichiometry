@@ -12,6 +12,7 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v7
@@ -19,8 +20,15 @@ jobs:
       - run: uv run ruff check .
       - run: uv run ruff format --check .
       - run: uv run bilt check .
-      - run: uv run pytest
+      - name: Profile isolated RWGS requests
+        run: uv run python -m scripts.profile_rwgs --timeout 12
+        timeout-minutes: 3
+      - name: Run tests with timing and traceback diagnostics
+        if: success() || failure()
+        run: uv run pytest -vv --durations=0 -o faulthandler_timeout=10
+        timeout-minutes: 2
       - run: uv run python examples/electrolysis.py
       - run: uv run python examples/reverse_water_gas_shift.py
       - run: uv run python examples/probe_inverse_extents.py
       - run: uv run python -m examples.rwgs.demo
+        timeout-minutes: 1
