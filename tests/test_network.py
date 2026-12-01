@@ -144,6 +144,4 @@ def test_network_broadcasts_operating_points() -> None:
     if outlet.domain.dims[0] == SPECIES:
         values = values.T
     assert values[0].tolist() == pytest.approx([EXPECTED_OUTLET[item] for item in species])
-    assert values[1].tolist() == pytest.approx(
-        [FEED.get(item, 0.0) + EXPECTED_CHANGES[item] / 2 for item in species]
-    )
+    assert values[1].tolist() == pytest.approx([FEED.get(item, 0.0) + EXPECTED_CHANGES[item] / 2 for item in species])
