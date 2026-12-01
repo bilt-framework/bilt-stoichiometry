@@ -37,6 +37,13 @@ when using mass flows; they are not inferred. See the executable
 [electrolysis](examples/electrolysis.py) and
 [RWGS](examples/reverse_water_gas_shift.py) examples.
 
+## Process example: RWGS
+
+The [RWGS process](examples/rwgs/README.md) composes the generic network with
+single-pass conversion, CO selectivity, ideal CO2/H2 recycle and a target dry
+syngas ratio. Run `uv run python -m examples.rwgs.demo`.
+Process assumptions are kept outside the core library.
+
 ## Inverse calculations
 
 Bilt can calculate inlet from outlet and supplied extents, in either mass or

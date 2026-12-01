@@ -23,3 +23,4 @@ jobs:
       - run: uv run python examples/electrolysis.py
       - run: uv run python examples/reverse_water_gas_shift.py
       - run: uv run python examples/probe_inverse_extents.py
+      - run: uv run python -m examples.rwgs.demo
