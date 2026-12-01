@@ -3,13 +3,12 @@ from bilt import dim, tensor
 from bilt.units import UNITLESS, kilogram, mole, second
 
 from bilt_stoichiometry import SPECIES
-from examples.rwgs.chemistry import CH4, CO, CO2, H2, H2O, CHEMISTRY_INPUTS, SPECIES_ORDER
-from examples.rwgs.model import RWGSProcess, rwgs_process
+from examples.rwgs.chemistry import CH4, CO, CO2, H2, H2O, SPECIES_ORDER
+from examples.rwgs.model import rwgs, rwgs_process
 
 FLOW_UNIT = mole / second
 MASS_UNIT = kilogram / second
 DEFAULTS = {
-    **CHEMISTRY_INPUTS,
     "conversion": 0.5 * UNITLESS,
     "selectivity": 0.8 * UNITLESS,
     "co2_recycle_fraction": 0.5 * UNITLESS,
@@ -20,11 +19,14 @@ DEFAULTS = {
 
 def test_process_reference_case() -> None:
     with rwgs_process:
-        model = RWGSProcess(**DEFAULTS, fresh_co2=20.0 * FLOW_UNIT)
+        model = rwgs(**DEFAULTS, fresh_co2=20.0 * FLOW_UNIT)
         fresh = dict(zip(SPECIES_ORDER, model.fresh.convert_to(FLOW_UNIT).values, strict=True))
         product = dict(zip(SPECIES_ORDER, model.product.convert_to(FLOW_UNIT).values, strict=True))
         waste = dict(zip(SPECIES_ORDER, model.waste.convert_to(FLOW_UNIT).values, strict=True))
         recycle = dict(zip(SPECIES_ORDER, model.recycle.convert_to(FLOW_UNIT).values, strict=True))
+        assert float(model.reactor_co2.convert_to(FLOW_UNIT).value) == pytest.approx(80 / 3)
+        assert float(model.recycled_co2.convert_to(FLOW_UNIT).value) == pytest.approx(20 / 3)
+        assert float(model.unreacted_co2.convert_to(FLOW_UNIT).value) == pytest.approx(40 / 3)
         # Independent hand-derived results: gross CO2 = 80/3, converted = 40/3.
         assert fresh == pytest.approx({CO2: 20.0, H2: 128 / 3, CO: 0, CH4: 0, H2O: 0})
         assert product == pytest.approx({CO2: 0, H2: 64 / 3, CO: 32 / 3, CH4: 0, H2O: 0})
@@ -48,7 +50,7 @@ def test_zero_recycle_selectivity_limits(selectivity: float, expected_co: float,
         "h2_recycle_fraction": 0.0 * UNITLESS,
     }
     with rwgs_process:
-        model = RWGSProcess(**inputs, fresh_co2=20.0 * FLOW_UNIT)
+        model = rwgs(**inputs, fresh_co2=20.0 * FLOW_UNIT)
         product = dict(zip(SPECIES_ORDER, model.product.convert_to(FLOW_UNIT).values, strict=True))
         waste = dict(zip(SPECIES_ORDER, model.waste.convert_to(FLOW_UNIT).values, strict=True))
         fresh = dict(zip(SPECIES_ORDER, model.fresh.convert_to(FLOW_UNIT).values, strict=True))
@@ -61,14 +63,14 @@ def test_zero_recycle_selectivity_limits(selectivity: float, expected_co: float,
 
 def test_inverse_from_co_production() -> None:
     with rwgs_process:
-        model = RWGSProcess(**DEFAULTS, rwgs_extent=(32 / 3) * FLOW_UNIT)
+        model = rwgs(**DEFAULTS, rwgs_extent=(32 / 3) * FLOW_UNIT)
         assert float(model.fresh_co2.convert_to(FLOW_UNIT).value) == pytest.approx(20.0)
 
 
 def test_operating_point_broadcasting() -> None:
     scenario = dim("scenario")
     with rwgs_process:
-        model = RWGSProcess(**DEFAULTS, fresh_co2=tensor([20.0, 40.0], over=scenario, unit=FLOW_UNIT))
+        model = rwgs(**DEFAULTS, fresh_co2=tensor([20.0, 40.0], over=scenario, unit=FLOW_UNIT))
         co2 = model.fresh_co2.convert_to(FLOW_UNIT)
         extent = model.rwgs_extent.convert_to(FLOW_UNIT)
         assert co2.values.tolist() == pytest.approx([20.0, 40.0])

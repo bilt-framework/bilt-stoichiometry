@@ -16,9 +16,6 @@ REACTION_SET = {
     "methanation": Reaction({CO2: -1, H2: -4, CH4: 1, H2O: 2}),
 }
 SPECIES_ORDER, REACTION_ORDER, COEFFICIENTS = network_inputs(REACTION_SET)
-H2_INDEX = SPECIES_ORDER.index(H2)
-CO_INDEX = SPECIES_ORDER.index(CO)
-CO2_INDEX = SPECIES_ORDER.index(CO2)
 
 # Rounded atomic masses (C=12, H=1, O=16) for exact textbook mass balances.
 MASSES = {CO2: 44.0, H2: 2.0, CO: 28.0, H2O: 18.0, CH4: 16.0}

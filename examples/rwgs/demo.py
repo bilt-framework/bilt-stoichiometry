@@ -2,14 +2,13 @@
 
 from bilt.units import UNITLESS, kilogram, mole, second
 
-from examples.rwgs.chemistry import CHEMISTRY_INPUTS, SPECIES_ORDER
-from examples.rwgs.model import RWGSProcess, rwgs_process
+from examples.rwgs.chemistry import SPECIES_ORDER
+from examples.rwgs.model import rwgs, rwgs_process
 
 
 def main() -> None:
     with rwgs_process:
-        model = RWGSProcess(
-            **CHEMISTRY_INPUTS,
+        model = rwgs(
             fresh_co2=20.0 * mole / second,
             conversion=0.5 * UNITLESS,
             selectivity=0.8 * UNITLESS,

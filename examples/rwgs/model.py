@@ -9,7 +9,7 @@ from bilt.units.dimensions import DIMENSIONLESS
 from bilt_stoichiometry import REACTIONS, SPECIES, ReactionNetwork, reaction_network
 from bilt_stoichiometry.models import Coefficients, MolarFlow, SpeciesFlows
 from bilt_stoichiometry.network import ExtentRates, MolarMasses, SpeciesMassFlows, StoichiometricMatrix
-from examples.rwgs.chemistry import H2_INDEX
+from examples.rwgs.chemistry import CHEMISTRY_INPUTS
 
 Ratio = Annotated[Quantity, DIMENSIONLESS]
 ReactionWeights = Annotated[QuantityTensor, DIMENSIONLESS, Domain((REACTIONS,))]
@@ -36,12 +36,16 @@ class RWGSProcess(metaclass=Interface):
 
     fresh_co2: MolarFlow = field()
     reactor_co2: MolarFlow = field()
+    recycled_co2: MolarFlow = field()
+    unreacted_co2: MolarFlow = field()
     converted_co2: MolarFlow = field()
     rwgs_extent: MolarFlow = field()
     methanation_extent: MolarFlow = field()
     extent_rates: ExtentRates = field()
     target_h2: MolarFlow = field()
     reactor_h2: MolarFlow = field()
+    unreacted_h2: MolarFlow = field()
+    recycled_h2: MolarFlow = field()
     changes: SpeciesFlows = field()
 
     inlet: SpeciesFlows = field()
@@ -56,11 +60,18 @@ class RWGSProcess(metaclass=Interface):
 
 
 @equation
-def carbon_feed(
-    fresh_co2: MolarFlow, reactor_co2: MolarFlow, conversion: Ratio, co2_recycle_fraction: Ratio
-) -> bool:
-    # Eliminate the CO2 recycle loop analytically: fresh = gross - recycle.
-    return fresh_co2 == reactor_co2 * (ONE - co2_recycle_fraction * (ONE - conversion))
+def carbon_feed(fresh_co2: MolarFlow, recycled_co2: MolarFlow, reactor_co2: MolarFlow) -> bool:
+    return reactor_co2 == fresh_co2 + recycled_co2
+
+
+@equation
+def carbon_remaining(unreacted_co2: MolarFlow, reactor_co2: MolarFlow, converted_co2: MolarFlow) -> bool:
+    return unreacted_co2 == reactor_co2 - converted_co2
+
+
+@equation
+def carbon_recycle(recycled_co2: MolarFlow, unreacted_co2: MolarFlow, co2_recycle_fraction: Ratio) -> bool:
+    return recycled_co2 == unreacted_co2 * co2_recycle_fraction
 
 
 @equation
@@ -97,11 +108,21 @@ def product_ratio(target_h2: MolarFlow, rwgs_extent: MolarFlow, syngas_ratio: Ra
 
 
 @equation
-def hydrogen_feed(
-    target_h2: MolarFlow, reactor_h2: MolarFlow, changes: SpeciesFlows, h2_recycle_fraction: Ratio
+def hydrogen_remaining(
+    unreacted_h2: MolarFlow, reactor_h2: MolarFlow, changes: SpeciesFlows, h2_mask: Coefficients
 ) -> bool:
-    # The generic network supplies net H2 consumption, not a duplicate chemical formula.
-    return target_h2 == (reactor_h2 + changes.isel(SPECIES, H2_INDEX)) * (ONE - h2_recycle_fraction)
+    # The generic network determines the net H2 consumption.
+    return unreacted_h2 == reactor_h2 + (changes * h2_mask).sum(SPECIES)
+
+
+@equation
+def hydrogen_recycle(recycled_h2: MolarFlow, unreacted_h2: MolarFlow, h2_recycle_fraction: Ratio) -> bool:
+    return recycled_h2 == unreacted_h2 * h2_recycle_fraction
+
+
+@equation
+def hydrogen_product(target_h2: MolarFlow, unreacted_h2: MolarFlow, recycled_h2: MolarFlow) -> bool:
+    return target_h2 == unreacted_h2 - recycled_h2
 
 
 @equation
@@ -137,15 +158,14 @@ def connect_outlet(outlet: SpeciesFlows, network: ReactionNetwork) -> bool:
 
 
 @equation
-def recycle_split(
+def recycle_stream(
     recycle: SpeciesFlows,
-    outlet: SpeciesFlows,
     co2_mask: Coefficients,
     h2_mask: Coefficients,
-    co2_recycle_fraction: Ratio,
-    h2_recycle_fraction: Ratio,
+    recycled_co2: MolarFlow,
+    recycled_h2: MolarFlow,
 ) -> bool:
-    return recycle == outlet * (co2_mask * co2_recycle_fraction + h2_mask * h2_recycle_fraction)
+    return recycle == co2_mask * recycled_co2 + h2_mask * recycled_h2
 
 
 @equation
@@ -184,19 +204,23 @@ rwgs_process = Implementation(
     RWGSProcess,
     [
         carbon_feed,
+        carbon_remaining,
+        carbon_recycle,
         carbon_conversion,
         co_selectivity,
         methane_selectivity,
         pack_extents,
         product_ratio,
-        hydrogen_feed,
+        hydrogen_remaining,
+        hydrogen_recycle,
+        hydrogen_product,
         reactor_feed,
         connect_coefficients,
         connect_extents,
         connect_changes,
         connect_inlet,
         connect_outlet,
-        recycle_split,
+        recycle_stream,
         fresh_feed,
         syngas_product,
         waste_stream,
@@ -206,3 +230,12 @@ rwgs_process = Implementation(
     ],
     internal_implementations={"network": reaction_network},
 )
+
+
+def rwgs(**operating_conditions: Quantity) -> RWGSProcess:
+    """Construct a Bilt system with fixed chemistry and user-supplied process conditions.
+
+    No calculation or evaluation context is hidden here. The caller selects
+    the implementation and reads any desired fields using ordinary Bilt.
+    """
+    return RWGSProcess(**CHEMISTRY_INPUTS, **operating_conditions)
