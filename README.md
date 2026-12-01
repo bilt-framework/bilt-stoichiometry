@@ -2,40 +2,48 @@
 
 An experimental domain library for steady-state reacting material flows,
 using [Bilt](https://github.com/bilt-framework/bilt) for equation solving.
-
-The experiment asks whether explicit, reusable stoichiometric relationships
-can simplify engineering process models. It is not a chemical simulator.
+The aim is reusable, composable material balances rather than a chemical simulator.
 
 ## Example: water electrolysis
 
 ```python
 from bilt.units import mole, second
 
-from bilt_stoichiometry import Reaction, Species, extent_from_change, molar_changes
+from bilt_stoichiometry import Reaction, ReactionFlow, Species, reaction_flow, reaction_inputs
 
 water = Species("H2O", H=2, O=1)
 hydrogen = Species("H2", H=2)
 oxygen = Species("O2", O=2)
 reaction = Reaction({water: -2, hydrogen: 2, oxygen: 1})
 
-extent = extent_from_change(reaction, hydrogen, 10 * mole / second)
-changes = molar_changes(reaction, extent)
+species, coefficients = reaction_inputs(reaction, reference=hydrogen)
+
+with reaction_flow:
+    result = ReactionFlow(coefficients=coefficients, reference_change=10 * mole / second)
+    extent = result.extent_rate
+    changes = result.changes.convert_to(mole / second).values
 ```
 
-Expected net changes: water -10 mol/s, hydrogen +10 mol/s, oxygen +5 mol/s.
-Reaction definitions are checked for elemental balance using exact integer
-arithmetic. Bilt solves the same equation in either direction:
-`change = coefficient * extent_rate`. The extent is a rate in mol/s.
+Expected extent: 5 mol/s. Net species changes: H2 +10, H2O -10, O2 +5 mol/s,
+in the returned species order.
 
-The prototype applies this scalar equation to each participating species,
-sharing a specified reaction extent. It does not yet construct a coupled
-reaction-network implementation or infer conversion, limiting reactants,
-inlet availability or physical feasibility.
+Species and reactions are immutable declarations; atom balance is checked
+with exact integer arithmetic. `ReactionFlow` is an ordinary Bilt system
+with a named species tensor and one shared extent. It can also be evaluated
+by supplying `extent_rate` instead of `reference_change`, or composed as
+a subsystem using `reaction_flow`.
+
+The reference is the first species in the coefficient tensor.
+`reaction_inputs` establishes that order from a validated reaction.
+Keep the returned species order with the tensor; Bilt currently aligns
+this axis by position, not by chemical identity. Use validated coefficients,
+not arbitrary unbalanced vectors. The raw system represents signed algebraic
+flows (including negative extent); the scalar convenience functions enforce
+a non-negative extent in the declared direction.
 
 ## Development
 
-Requires Python 3.15, uv and Rust. Bilt is pinned to the 0.5.0rc1 release
-commit.
+Requires Python 3.15, uv and Rust. Bilt is pinned to its 0.5.0rc1 revision.
 
 ```sh
 uv sync
@@ -45,11 +53,8 @@ uv run python examples/electrolysis.py
 
 ## Scope
 
-Species compositions and reaction coefficients are supplied explicitly.
-No formula parser, property database, automatic reaction balancing,
-kinetics or thermodynamic equilibrium is included. Molar masses are
-supplied by callers when converting to mass flow.
-
-Next, test the same abstraction on reverse water-gas shift with a competing
-methanation reaction, then assess whether a coupled Bilt model is needed.
-The examples are textbook reactions and synthetic inputs.
+This is one reaction, not a coupled reaction network. Inlet availability,
+conversion, limiting reactants, kinetics, equilibrium and molar masses
+remain caller responsibilities. No chemistry database, formula parser or
+dynamic equation generation is required. Next: extend to inlet/outlet
+balances and evaluate multiple reactions in a textbook RWGS example.
