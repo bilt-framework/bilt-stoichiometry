@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from math import isclose, isfinite, nextafter
 from typing import Annotated
 
-from bilt import Implementation, Interface, Quantity, QuantityTensor, equation, field, system
+from bilt import Implementation, Interface, Quantity, QuantityTensor, equation, field, system, tensor
 from bilt.units import UNITLESS, absolute_kelvin, joule, mole, second, watt
 from bilt.units.dimensions import AMOUNT, ENERGY, POWER
 
@@ -132,8 +132,11 @@ def prepare_combustor(
             dodecane=dodecane * reference,
             air_ratio=1.0 * UNITLESS,
         )
-        fuel_basis = model.fuel / reference
-        changes_basis = model.changes / reference
+        # The reference is exactly 1 mol/s. Convert the evaluated flows to that
+        # unit and attach dimensionless units to the per-mole coefficients.
+        # Runtime tensors do not support general arithmetic outside equations.
+        fuel_basis = tensor(model.fuel.convert_to(FLOW_UNIT).values, over=SPECIES, unit=UNITLESS)
+        changes_basis = tensor(model.changes.convert_to(FLOW_UNIT).values, over=SPECIES, unit=UNITLESS)
         oxygen_per_mole = float(model.oxygen_required.convert_to(FLOW_UNIT).value)
     return PreparedCombustor(
         fuel_basis,
