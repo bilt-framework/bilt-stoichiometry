@@ -1,7 +1,7 @@
 from typing import Annotated
 
 import pytest
-from bilt import Domain, Implementation, Interface, QuantityTensor, dim, equation, field, system, tensor
+from bilt import Domain, Implementation, Interface, QuantityTensor, axis, equation, field, system, tensor
 from bilt.units import UNITLESS, mole, second
 from bilt.units.dimensions import DIMENSIONLESS
 
@@ -130,7 +130,7 @@ def test_process_composes_with_network() -> None:
 
 def test_network_broadcasts_operating_points() -> None:
     species, _, coefficients = network_inputs(REACTION_SET, inert_species=(N2,))
-    scenario = dim("scenario")
+    scenario = axis("scenario")
     with reaction_network:
         result = ReactionNetwork(
             coefficients=coefficients,
@@ -139,9 +139,9 @@ def test_network_broadcasts_operating_points() -> None:
         )
         outlet = result.outlet.convert_to(mole / second)
     # Axes follow Bilt's evaluation order, not the order of supplied extent_rates.
-    assert set(outlet.domain.dims) == {SPECIES, scenario}
+    assert set(outlet.domain.axes) == {SPECIES, scenario}
     values = outlet.values
-    if outlet.domain.dims[0] == SPECIES:
+    if outlet.domain.axes[0] == SPECIES:
         values = values.T
     assert values[0].tolist() == pytest.approx([EXPECTED_OUTLET[item] for item in species])
     assert values[1].tolist() == pytest.approx([FEED.get(item, 0.0) + EXPECTED_CHANGES[item] / 2 for item in species])
