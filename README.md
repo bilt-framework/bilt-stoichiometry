@@ -55,7 +55,9 @@ Process assumptions are kept outside the core library.
 The [combustor example](examples/combustor/README.md) composes the reaction
 network with complete combustion of methane, hydrogen and dodecane, including
 excess air and exhaust mass flows. Run `uv run python -m examples.combustor.demo`.
-It is a material balance, not yet a thermodynamic gas turbine model.
+The [two-shaft cycle](examples/combustor/two-shaft-cycle.md) extends this
+with the validated NASA7 combustor energy balance and simplified turbomachinery.
+Run `uv run python -m examples.combustor.cycle_demo`.
 
 ## Species thermodynamics
 
