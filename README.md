@@ -4,6 +4,12 @@ Experimental steady-state material balances using
 [Bilt](https://github.com/bilt-framework/bilt). Chemistry declarations
 describe species and balanced reactions; Bilt models calculate flows.
 
+For a discussion without programming prerequisites, start with the
+[chemical engineering review](docs/chemical-engineering-review.md) and the
+[worked RWGS example](examples/rwgs/README.md). This is a companion to
+[Bilt Fuels](https://github.com/aviation-impact-accelerator/bilt-fuels),
+not an integrated fuel production model.
+
 ## Example: electrolysis
 
 ```python
