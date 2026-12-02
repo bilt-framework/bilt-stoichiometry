@@ -5,7 +5,16 @@ from bilt import Domain, Implementation, Interface, QuantityTensor, axis, equati
 from bilt.units import UNITLESS, mole, second
 from bilt.units.dimensions import DIMENSIONLESS
 
-from bilt_stoichiometry import REACTIONS, SPECIES, Reaction, ReactionNetwork, Species, named_reactions, network_inputs, reaction_network
+from bilt_stoichiometry import (
+    REACTIONS,
+    SPECIES,
+    Reaction,
+    ReactionNetwork,
+    Species,
+    named_reactions,
+    network_inputs,
+    reaction_network,
+)
 from bilt_stoichiometry.models import MolarFlow, SpeciesFlows
 from bilt_stoichiometry.network import ExtentRates, StoichiometricMatrix
 
