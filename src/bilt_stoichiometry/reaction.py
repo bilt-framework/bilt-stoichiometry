@@ -56,3 +56,26 @@ class Reaction:
     def coefficient(self, species: Species) -> int:
         """Return the coefficient of a participating species."""
         return dict(self.coefficients)[species]
+
+
+def named_reactions(
+    species: Mapping[str, Species], coefficients: Mapping[str, Mapping[str, int]]
+) -> dict[str, Reaction]:
+    """Resolve reaction-by-species names into validated Reaction declarations.
+
+    Registry keys must match the species names. Missing coefficients mean
+    zero; explicitly supplied coefficients retain Reaction's nonzero-integer
+    and elemental-balance requirements. Reaction declaration order is preserved.
+    """
+    for name, item in species.items():
+        if name != item.name:
+            raise ValueError(f"Species registry key {name!r} does not match species name {item.name!r}")
+    result = {}
+    for name, column in coefficients.items():
+        if not name.strip():
+            raise ValueError("Reaction names must not be empty")
+        unknown = column.keys() - species.keys()
+        if unknown:
+            raise ValueError(f"Unknown species in reaction {name!r}: {sorted(unknown)}")
+        result[name] = Reaction({species[key]: value for key, value in column.items()})
+    return result

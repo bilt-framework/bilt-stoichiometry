@@ -3,7 +3,7 @@
 from bilt import QuantityTensor, tensor
 from bilt.units import UNITLESS, gram, mole
 
-from bilt_stoichiometry import REACTIONS, SPECIES, Reaction, Species, network_inputs
+from bilt_stoichiometry import REACTIONS, SPECIES, Species, named_reactions, network_inputs
 
 CH4 = Species("CH4", C=1, H=4)
 H2 = Species("H2", H=2)
@@ -13,11 +13,13 @@ N2 = Species("N2", N=2)
 CO2 = Species("CO2", C=1, O=2)
 H2O = Species("H2O", H=2, O=1)
 
-REACTION_SET = {
-    "methane": Reaction({CH4: -1, O2: -2, CO2: 1, H2O: 2}),
-    "hydrogen": Reaction({H2: -2, O2: -1, H2O: 2}),
-    "dodecane": Reaction({C12H26: -2, O2: -37, CO2: 24, H2O: 26}),
+SPECIES_BY_NAME = {item.name: item for item in (CH4, H2, C12H26, O2, N2, CO2, H2O)}
+STOICHIOMETRY = {
+    "methane": {"CH4": -1, "O2": -2, "CO2": +1, "H2O": +2},
+    "hydrogen": {"H2": -2, "O2": -1, "H2O": +2},
+    "dodecane": {"C12H26": -2, "O2": -37, "CO2": +24, "H2O": +26},
 }
+REACTION_SET = named_reactions(SPECIES_BY_NAME, STOICHIOMETRY)
 SPECIES_ORDER, REACTION_ORDER, COEFFICIENTS = network_inputs(REACTION_SET, inert_species=(N2,))
 
 # Rounded textbook atomic masses, consistent with all declared species.
