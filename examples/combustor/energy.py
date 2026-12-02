@@ -159,9 +159,7 @@ def solve_outlet_temperature(
 
     def residual(temperature: float) -> float:
         with combustor_energy:
-            model = prepared.balance_at(
-                temperature, fuel_rate=fuel_rate * FLOW_UNIT, air_rate=air_rate * FLOW_UNIT
-            )
+            model = prepared.balance_at(temperature, fuel_rate=fuel_rate * FLOW_UNIT, air_rate=air_rate * FLOW_UNIT)
             return float(model.heat_loss.convert_to(watt).value) - heat_loss
 
     # Intersect source ranges and split at all species midpoints. Each band

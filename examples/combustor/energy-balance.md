@@ -34,15 +34,16 @@ There is no independent duplicate reaction model.
 ```python
 from bilt.units import watt
 from examples.combustor.energy import (
-    FLOW_UNIT, combustor_energy, prepare_combustor, solve_outlet_temperature,
+    FLOW_UNIT,
+    combustor_energy,
+    prepare_combustor,
+    solve_outlet_temperature,
 )
 
 prepared = prepare_combustor((0.4, 0.5, 0.1), fuel_temperature=300, air_temperature=700)
 temperature = solve_outlet_temperature(prepared, fuel_rate=1, air_rate=60, heat_loss=10000)
 with combustor_energy:
-    inverse = prepared.balance_at(
-        temperature, air_rate=60 * FLOW_UNIT, heat_loss=10000 * watt
-    )
+    inverse = prepared.balance_at(temperature, air_rate=60 * FLOW_UNIT, heat_loss=10000 * watt)
     fuel_rate = float(inverse.fuel_rate.convert_to(FLOW_UNIT).value)
 prepared.validate_rates(fuel_rate, 60)
 ```
