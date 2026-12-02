@@ -20,7 +20,7 @@ jobs:
       - name: Verify published Bilt migration is idempotent
         run: |
           uv run python -c 'from importlib.metadata import version; assert version("bilt") == "0.5.0rc2"'
-          uv run bilt migrate src tests examples --format --write
+          uv run bilt migrate . --format --write
           git diff --exit-code -- src tests examples
       - run: uv tree
       - run: uv run ruff check .
