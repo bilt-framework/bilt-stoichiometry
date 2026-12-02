@@ -57,3 +57,8 @@ The tests cover pure fuels, blends, stoichiometric and excess air,
 zero flow, operating-point axes, elemental and mass conservation, and
 inverse air ratio. A future stage can couple these flows to species
 enthalpies and an energy balance without changing the reaction network.
+
+## Thermodynamic extension
+
+See the [energy balance example](energy-balance.md) for outlet temperature
+and inverse fuel-flow calculations using the NASA7 species properties.
