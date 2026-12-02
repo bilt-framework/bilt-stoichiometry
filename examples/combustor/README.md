@@ -65,3 +65,6 @@ and inverse fuel-flow calculations using the NASA7 species properties.
 
 See [independent Cantera validation](cantera-validation.md) for the
 cross-package comparison of material and energy balances.
+
+The [two-shaft cycle](two-shaft-cycle.md) uses the combustor in a simplified
+compressor/turbine shaft-power calculation.

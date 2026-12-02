@@ -37,6 +37,8 @@ jobs:
         timeout-minutes: 1
       - run: uv run python -m examples.combustor.energy_demo
         timeout-minutes: 1
+      - run: uv run python -m examples.combustor.cycle_demo
+        timeout-minutes: 1
 
   cantera-validation:
     runs-on: ubuntu-latest
