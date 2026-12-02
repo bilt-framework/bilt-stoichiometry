@@ -57,6 +57,12 @@ network with complete combustion of methane, hydrogen and dodecane, including
 excess air and exhaust mass flows. Run `uv run python -m examples.combustor.demo`.
 It is a material balance, not yet a thermodynamic gas turbine model.
 
+## Species thermodynamics
+
+The reusable [NASA7 property system](docs/species-thermodynamics.md) evaluates
+molar heat capacity and enthalpy on the species axis using explicitly selected
+polynomial segments. Combustor example data are supplied separately.
+
 ## Inverse calculations
 
 Bilt can calculate inlet from outlet and supplied extents, in either mass or
