@@ -30,10 +30,10 @@ def properties(temperature: float) -> dict:
 
 
 def evaluate(case: dict) -> dict:
-    fractions = tuple(case["fractions"])
-    fuel_rate, air_rate = case["fuel_rate"], case["air_rate"]
-    heat_loss = case["heat_loss"]
-    prepared = prepare_combustor(fractions, case["fuel_temperature"], case["air_temperature"])
+    fractions = tuple(float(value) for value in case["fractions"])
+    fuel_rate, air_rate = float(case["fuel_rate"]), float(case["air_rate"])
+    heat_loss = float(case["heat_loss"])
+    prepared = prepare_combustor(fractions, float(case["fuel_temperature"]), float(case["air_temperature"]))
     temperature = solve_outlet_temperature(prepared, fuel_rate, air_rate, heat_loss)
     methane, hydrogen, dodecane = (fraction * fuel_rate * FLOW_UNIT for fraction in fractions)
     with combustor_process:

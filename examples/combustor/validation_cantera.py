@@ -18,7 +18,9 @@ PRESSURE = 101325.0
 
 
 def check(label: str, actual: float, reference: float, *, absolute: float, relative: float = 0.0) -> float:
-    if not (isfinite(actual) and isfinite(reference) and isclose(actual, reference, abs_tol=absolute, rel_tol=relative)):
+    if not (
+        isfinite(actual) and isfinite(reference) and isclose(actual, reference, abs_tol=absolute, rel_tol=relative)
+    ):
         raise AssertionError(f"{label}: Bilt={actual}, Cantera/reference={reference}")
     return abs(actual - reference)
 
