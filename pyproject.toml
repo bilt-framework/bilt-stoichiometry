@@ -4,7 +4,7 @@ version = "0.1.0a0"
 description = "Experimental stoichiometric material balances using Bilt"
 readme = "README.md"
 requires-python = ">=3.15"
-dependencies = ["bilt==0.5.0rc1"]
+dependencies = ["bilt==0.5.0rc2"]
 
 [build-system]
 requires = ["hatchling"]
@@ -13,8 +13,16 @@ build-backend = "hatchling.build"
 [dependency-groups]
 dev = ["prek>=0.5.7", "pytest>=9.2", "ruff>=0.17.3"]
 
+[tool.uv]
+no-build-package = ["bilt"]
+
 [tool.uv.sources]
-bilt = { git = "https://github.com/bilt-framework/bilt.git", rev = "e696e102486b9210bff89b9d91b0497b4fa1efde" }
+bilt = { index = "bilt" }
+
+[[tool.uv.index]]
+name = "bilt"
+url = "https://bilt-framework.github.io/bilt/packages/"
+explicit = true
 
 [tool.ruff]
 line-length = 120

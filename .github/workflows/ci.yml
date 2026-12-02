@@ -17,10 +17,12 @@ jobs:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v7
       - run: uv sync --python 3.15
-      - name: Record resolved Bilt revision
+      - name: Verify published Bilt migration is idempotent
         run: |
-          uv run python -c 'from importlib.metadata import distribution; print(distribution("bilt").read_text("direct_url.json"))'
-          uv tree
+          uv run python -c 'from importlib.metadata import version; assert version("bilt") == "0.5.0rc2"'
+          uv run bilt migrate . --format --write
+          git diff --exit-code -- src tests examples
+      - run: uv tree
       - run: uv run ruff check .
       - run: uv run ruff format --check .
       - run: uv run bilt check .

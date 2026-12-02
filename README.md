@@ -60,7 +60,7 @@ solve wrappers.
 
 ## Development
 
-Requires Python 3.15, uv and Rust. Bilt is pinned to validated main commit [`e696e102`](https://github.com/bilt-framework/bilt/commit/e696e102486b9210bff89b9d91b0497b4fa1efde) for downstream RWGS validation (package metadata remains 0.5.0rc1). This revision includes the integrated planner improvements and subsequent refactoring.
+Requires Python 3.15 and uv. Bilt is pinned to the published [0.5.0rc2 release](https://github.com/bilt-framework/bilt/releases/tag/0.5.0rc2), installed from the Bilt package index. A Rust toolchain is not required on platforms with a published wheel.
 
 ```sh
 uv sync
