@@ -33,3 +33,5 @@ jobs:
       - run: uv run python examples/probe_inverse_extents.py
       - run: uv run python -m examples.rwgs.demo
         timeout-minutes: 1
+      - run: uv run python -m examples.combustor.demo
+        timeout-minutes: 1
