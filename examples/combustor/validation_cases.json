@@ -1,0 +1,106 @@
+[
+  {
+    "name": "methane-lean",
+    "fractions": [
+      1,
+      0,
+      0
+    ],
+    "fuel_rate": 1,
+    "air_rate": 40,
+    "fuel_temperature": 300,
+    "air_temperature": 700,
+    "heat_loss": 0
+  },
+  {
+    "name": "hydrogen-lean",
+    "fractions": [
+      0,
+      1,
+      0
+    ],
+    "fuel_rate": 1,
+    "air_rate": 20,
+    "fuel_temperature": 300,
+    "air_temperature": 700,
+    "heat_loss": 0
+  },
+  {
+    "name": "dodecane-lean",
+    "fractions": [
+      0,
+      0,
+      1
+    ],
+    "fuel_rate": 1,
+    "air_rate": 300,
+    "fuel_temperature": 300,
+    "air_temperature": 700,
+    "heat_loss": 0
+  },
+  {
+    "name": "blend-heat-loss",
+    "fractions": [
+      0.4,
+      0.5,
+      0.1
+    ],
+    "fuel_rate": 1,
+    "air_rate": 60,
+    "fuel_temperature": 300,
+    "air_temperature": 700,
+    "heat_loss": 10000
+  },
+  {
+    "name": "methane-stoichiometric",
+    "fractions": [
+      1,
+      0,
+      0
+    ],
+    "fuel_rate": 1,
+    "air_rate": 9.523809523809524,
+    "fuel_temperature": 300,
+    "air_temperature": 500,
+    "heat_loss": 0
+  },
+  {
+    "name": "hydrogen-preheated",
+    "fractions": [
+      0,
+      1,
+      0
+    ],
+    "fuel_rate": 2.5,
+    "air_rate": 50,
+    "fuel_temperature": 450,
+    "air_temperature": 850,
+    "heat_loss": 25000
+  },
+  {
+    "name": "blend-scaled",
+    "fractions": [
+      0.4,
+      0.5,
+      0.1
+    ],
+    "fuel_rate": 10,
+    "air_rate": 600,
+    "fuel_temperature": 300,
+    "air_temperature": 700,
+    "heat_loss": 100000
+  },
+  {
+    "name": "air-only",
+    "fractions": [
+      1,
+      0,
+      0
+    ],
+    "fuel_rate": 0,
+    "air_rate": 40,
+    "fuel_temperature": 300,
+    "air_temperature": 700,
+    "heat_loss": 0
+  }
+]

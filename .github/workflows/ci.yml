@@ -37,3 +37,24 @@ jobs:
         timeout-minutes: 1
       - run: uv run python -m examples.combustor.energy_demo
         timeout-minutes: 1
+
+  cantera-validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v7
+      - run: uv sync --python 3.15
+      - name: Export Bilt combustion results
+        run: uv run python -m examples.combustor.validation_bilt bilt-combustor.json
+      - name: Compare with Cantera 3.2.0 in isolated Python 3.12 environment
+        run: >-
+          uv run --no-project --python 3.12 --with cantera==3.2.0 python
+          -m examples.combustor.validation_cantera bilt-combustor.json cantera-report.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: combustor-validation
+          path: |
+            bilt-combustor.json
+            cantera-report.json

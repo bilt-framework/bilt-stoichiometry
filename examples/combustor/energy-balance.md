@@ -71,7 +71,7 @@ The model assumes complete gas-phase combustion with frozen exhaust
 composition and ideal-gas enthalpies. It does not model dissociation,
 liquid fuel vaporisation, pressure losses, kinetics or NOx. Numerical
 reference cases use independent direct evaluation of the same source
-polynomials, not an independent thermochemical package; Cantera
-validation is the next stage.
+polynomials. A separate [Cantera validation](cantera-validation.md)
+compares against an independent thermochemical implementation.
 
 Run `uv run python -m examples.combustor.energy_demo`.

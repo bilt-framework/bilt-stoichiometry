@@ -62,3 +62,6 @@ enthalpies and an energy balance without changing the reaction network.
 
 See the [energy balance example](energy-balance.md) for outlet temperature
 and inverse fuel-flow calculations using the NASA7 species properties.
+
+See [independent Cantera validation](cantera-validation.md) for the
+cross-package comparison of material and energy balances.
