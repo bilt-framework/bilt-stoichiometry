@@ -37,6 +37,13 @@ when using mass flows; they are not inferred. See the executable
 [electrolysis](examples/electrolysis.py) and
 [RWGS](examples/reverse_water_gas_shift.py) examples.
 
+## Process example: RWGS
+
+The [RWGS process](examples/rwgs/README.md) composes the generic network with
+single-pass conversion, CO selectivity, ideal CO2/H2 recycle and a target dry
+syngas ratio. Run `uv run python -m examples.rwgs.demo`.
+Process assumptions are kept outside the core library.
+
 ## Inverse calculations
 
 Bilt can calculate inlet from outlet and supplied extents, in either mass or
@@ -53,7 +60,7 @@ solve wrappers.
 
 ## Development
 
-Requires Python 3.15, uv and Rust. Bilt is pinned to 0.5.0rc1.
+Requires Python 3.15, uv and Rust. Bilt is pinned to validated main commit [`e696e102`](https://github.com/bilt-framework/bilt/commit/e696e102486b9210bff89b9d91b0497b4fa1efde) for downstream RWGS validation (package metadata remains 0.5.0rc1). This revision includes the integrated planner improvements and subsequent refactoring.
 
 ```sh
 uv sync

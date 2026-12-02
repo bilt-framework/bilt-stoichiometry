@@ -3,14 +3,14 @@
 from collections.abc import Mapping
 from typing import Annotated
 
-from bilt import Domain, Implementation, Interface, QuantityTensor, dim, equation, field, system, tensor
+from bilt import Domain, Implementation, Interface, QuantityTensor, axis, equation, field, system, tensor
 from bilt.units import UNITLESS
 from bilt.units.dimensions import AMOUNT, DIMENSIONLESS, MASS, TIME
 
 from bilt_stoichiometry.models import SPECIES, SpeciesFlows
 from bilt_stoichiometry.reaction import Reaction, Species
 
-REACTIONS = dim("reaction")
+REACTIONS = axis("reaction")
 StoichiometricMatrix = Annotated[QuantityTensor, DIMENSIONLESS, Domain((SPECIES, REACTIONS))]
 ExtentRates = Annotated[QuantityTensor, AMOUNT / TIME, Domain((REACTIONS,))]
 MolarMasses = Annotated[QuantityTensor, MASS / AMOUNT, Domain((SPECIES,))]

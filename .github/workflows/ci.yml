@@ -12,14 +12,22 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v7
       - run: uv sync --python 3.15
+      - name: Record resolved Bilt revision
+        run: |
+          uv run python -c 'from importlib.metadata import distribution; print(distribution("bilt").read_text("direct_url.json"))'
+          uv tree
       - run: uv run ruff check .
       - run: uv run ruff format --check .
       - run: uv run bilt check .
-      - run: uv run pytest
+      - run: uv run pytest -vv --durations=10 -o faulthandler_timeout=10
+        timeout-minutes: 2
       - run: uv run python examples/electrolysis.py
       - run: uv run python examples/reverse_water_gas_shift.py
       - run: uv run python examples/probe_inverse_extents.py
+      - run: uv run python -m examples.rwgs.demo
+        timeout-minutes: 1

@@ -2,13 +2,13 @@
 
 from typing import Annotated
 
-from bilt import Domain, Implementation, Interface, Quantity, QuantityTensor, dim, equation, field, system, tensor
+from bilt import Domain, Implementation, Interface, Quantity, QuantityTensor, axis, equation, field, system, tensor
 from bilt.units import UNITLESS
 from bilt.units.dimensions import AMOUNT, DIMENSIONLESS, TIME
 
 from bilt_stoichiometry.reaction import Reaction, Species
 
-SPECIES = dim("species")
+SPECIES = axis("species")
 MolarFlow = Annotated[Quantity, AMOUNT / TIME]
 SpeciesFlows = Annotated[QuantityTensor, AMOUNT / TIME, Domain((SPECIES,))]
 Coefficients = Annotated[QuantityTensor, DIMENSIONLESS, Domain((SPECIES,))]
