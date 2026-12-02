@@ -3,7 +3,7 @@
 from bilt import tensor
 from bilt.units import UNITLESS, gram, mole
 
-from bilt_stoichiometry import REACTIONS, SPECIES, Reaction, Species, network_inputs
+from bilt_stoichiometry import REACTIONS, SPECIES, Species, named_reactions, network_inputs
 
 CO2 = Species("CO2", C=1, O=2)
 H2 = Species("H2", H=2)
@@ -11,10 +11,12 @@ CO = Species("CO", C=1, O=1)
 H2O = Species("H2O", H=2, O=1)
 CH4 = Species("CH4", C=1, H=4)
 
-REACTION_SET = {
-    "rwgs": Reaction({CO2: -1, H2: -1, CO: 1, H2O: 1}),
-    "methanation": Reaction({CO2: -1, H2: -4, CH4: 1, H2O: 2}),
+SPECIES_BY_NAME = {item.name: item for item in (CO2, H2, CO, H2O, CH4)}
+STOICHIOMETRY = {
+    "rwgs": {"CO2": -1, "H2": -1, "CO": +1, "H2O": +1},
+    "methanation": {"CO2": -1, "H2": -4, "CH4": +1, "H2O": +2},
 }
+REACTION_SET = named_reactions(SPECIES_BY_NAME, STOICHIOMETRY)
 SPECIES_ORDER, REACTION_ORDER, COEFFICIENTS = network_inputs(REACTION_SET)
 
 # Rounded atomic masses (C=12, H=1, O=16) for exact textbook mass balances.

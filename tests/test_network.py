@@ -5,7 +5,16 @@ from bilt import Domain, Implementation, Interface, QuantityTensor, axis, equati
 from bilt.units import UNITLESS, mole, second
 from bilt.units.dimensions import DIMENSIONLESS
 
-from bilt_stoichiometry import REACTIONS, SPECIES, Reaction, ReactionNetwork, Species, network_inputs, reaction_network
+from bilt_stoichiometry import (
+    REACTIONS,
+    SPECIES,
+    Reaction,
+    ReactionNetwork,
+    Species,
+    named_reactions,
+    network_inputs,
+    reaction_network,
+)
 from bilt_stoichiometry.models import MolarFlow, SpeciesFlows
 from bilt_stoichiometry.network import ExtentRates, StoichiometricMatrix
 
@@ -145,3 +154,20 @@ def test_network_broadcasts_operating_points() -> None:
         values = values.T
     assert values[0].tolist() == pytest.approx([EXPECTED_OUTLET[item] for item in species])
     assert values[1].tolist() == pytest.approx([FEED.get(item, 0.0) + EXPECTED_CHANGES[item] / 2 for item in species])
+
+
+def test_named_network_preserves_species_order_reaction_order_and_inert_rows() -> None:
+    registry = {item.name: item for item in (CO2, H2, CO, H2O, CH4, N2)}
+    declarations = {
+        "methanation": {"CO2": -1, "H2": -4, "CH4": 1, "H2O": 2},
+        "rwgs": {"CO2": -1, "H2": -1, "CO": 1, "H2O": 1},
+    }
+    named = named_reactions(registry, declarations)
+    species, names, coefficients = network_inputs(named, inert_species=(N2,))
+    expected_species, expected_names, expected = network_inputs(
+        {"methanation": METHANATION, "rwgs": RWGS}, inert_species=(N2,)
+    )
+    assert species == expected_species
+    assert names == expected_names == ("methanation", "rwgs")
+    assert coefficients.domain == expected.domain
+    assert coefficients.values.tolist() == expected.values.tolist()

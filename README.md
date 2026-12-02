@@ -43,6 +43,41 @@ when using mass flows; they are not inferred. See the executable
 [electrolysis](examples/electrolysis.py) and
 [RWGS](examples/reverse_water_gas_shift.py) examples.
 
+## Named reaction networks
+
+For several reactions, declare a species registry and a nested mapping
+keyed by reaction and species name:
+
+```python
+from bilt_stoichiometry import Species, named_reactions, network_inputs
+
+species = {
+    "CO2": Species("CO2", C=1, O=2),
+    "H2": Species("H2", H=2),
+    "CO": Species("CO", C=1, O=1),
+    "H2O": Species("H2O", H=2, O=1),
+    "CH4": Species("CH4", C=1, H=4),
+}
+stoichiometry = {
+    "rwgs": {"CO2": -1, "H2": -1, "CO": +1, "H2O": +1},
+    "methanation": {"CO2": -1, "H2": -4, "CH4": +1, "H2O": +2},
+}
+reactions = named_reactions(species, stoichiometry)
+species_order, reaction_order, coefficients = network_inputs(reactions)
+```
+
+The named declaration is resolved to the same validated `Reaction`
+objects and canonical coefficient tensor as before. Missing entries
+become zero; unknown species, explicit zero coefficients and unbalanced
+reactions are rejected. A species with no reaction participation must
+still be passed explicitly via `inert_species` to include its zero row.
+Existing object-keyed `Reaction` declarations remain supported.
+
+The mapping is a readable input layer, not a new coordinate-aware Bilt
+tensor API. The returned orders still identify the tensor coordinates.
+This matches the nested mapping style explored in Bilt's chemical and
+electrical balance-network proposals.
+
 ## Process example: RWGS
 
 The [RWGS process](examples/rwgs/README.md) composes the generic network with
