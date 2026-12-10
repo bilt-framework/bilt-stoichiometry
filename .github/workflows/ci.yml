@@ -19,7 +19,7 @@ jobs:
       - run: uv sync --python 3.15
       - name: Verify published Bilt migration is idempotent
         run: |
-          uv run python -c 'from importlib.metadata import version; assert version("bilt") == "0.5.0rc2"'
+          uv run python -c 'from importlib.metadata import version; assert version("bilt") == "0.5.0"'
           uv run bilt migrate . --format --write
           git diff --exit-code -- src tests examples
       - run: uv tree
